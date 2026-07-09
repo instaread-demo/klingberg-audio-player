@@ -73,10 +73,11 @@
   .wave-sec.active .wave-label { color: var(--red); }
   .wave-label:hover { color: var(--ink); }
   .p-error { font-size: 13px; color: var(--red); padding: 0 24px 14px; display: none; }
-  .ad-slot { width: 300px; height: 110px; background: #000; color: #fff; border-radius: 2px; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+  .ad-slot { width: 300px; height: 110px; background: #000; color: #fff; border-radius: 2px; flex-shrink: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .ad-slot .swoosh { width: 74px; height: 30px; margin-top: 10px; }
   .ad-slot .pb { position: absolute; top: 8px; left: 10px; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: #9aa5af; }
   .ad-slot .tag { position: absolute; top: 8px; right: 10px; font-family: var(--mono); font-size: 9px; border: 1px solid #444; padding: 1px 5px; color: #9aa5af; }
-  .ad-slot .brand { font-weight: 900; font-size: 20px; font-style: italic; }
+  .ad-slot .brand { font-weight: 900; font-size: 17px; letter-spacing: .04em; font-family: "Futura", "Helvetica Neue", Arial, sans-serif; }
   @media (max-width: 1180px){ .ad-slot { display: none; } }
 
   .nocontract h2 { color: var(--red); font-size: 22px; font-weight: 800; letter-spacing: .01em; margin-bottom: 26px; }
@@ -170,7 +171,8 @@
       </div>
       <div class="ad-slot">
         <div class="pb">POWERED BY</div><div class="tag">AD</div>
-        <div class="brand">YOUR BRAND</div>
+        <svg class="swoosh" viewBox="0 0 24 24" aria-label="Nike"><path fill="#fff" d="M24 7.8L6.442 15.276c-1.456.616-2.679.925-3.668.925-1.12 0-1.933-.392-2.437-1.177-.317-.504-.41-1.143-.28-1.918.13-.775.476-1.6 1.036-2.478.467-.71 1.232-1.643 2.297-2.8a6.122 6.122 0 0 0-.784 1.848c-.28 1.195-.028 2.072.756 2.632.373.261.886.392 1.54.392.522 0 1.11-.084 1.764-.252L24 7.8z"/></svg>
+        <div class="brand">JUST DO IT.</div>
       </div>
     </div>
     <div class="p-error" id="pError"></div>
