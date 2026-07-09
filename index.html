@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>John Klingberg Contract, Cap Hit, Salary and Stats | PuckPedia</title>
+<style>
+  :root {
+    --red: #e8112d;
+    --navy: #0d1b2a;
+    --ink: #16212e;
+    --gray: #8a97a3;
+    --line: #e3e7ea;
+    --green-bg: #e2f3e6;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: #fff; color: var(--ink); }
+
+  .topnav {
+    background: #10161f; color: #fff; display: flex; align-items: center;
+    padding: 0 28px; height: 58px; gap: 26px; font-family: var(--mono);
+    font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  }
+  .logo { font-family: var(--sans); font-style: italic; font-weight: 900; font-size: 22px; letter-spacing: -0.5px; }
+  .logo em { color: var(--red); font-style: italic; }
+  .topnav a { color: #fff; text-decoration: none; white-space: nowrap; }
+  .topnav a.red { color: var(--red); }
+  .topnav .spacer { flex: 1; }
+  .btn-signup { background: #3c4654; padding: 9px 16px; border-radius: 3px; }
+
+  .searchrow { display: flex; align-items: center; gap: 40px; padding: 16px 28px; background: #f7f8f9; border-bottom: 1px solid var(--line); }
+  .searchbox { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #cdd4da; border-radius: 8px; padding: 12px 16px; width: 430px; font-weight: 800; font-size: 15px; letter-spacing: .02em; }
+  .searchbox .mag { color: var(--gray); }
+  .ptabs { display: flex; gap: 34px; font-family: var(--mono); font-size: 13px; font-weight: 800; letter-spacing: .06em; }
+  .ptabs a { text-decoration: none; color: #9aa5af; padding-bottom: 4px; }
+  .ptabs a.active { color: var(--ink); }
+
+  .fa-strip { display: flex; align-items: center; gap: 34px; padding: 14px 28px; border-bottom: 1px solid var(--line); font-size: 14px; background: #fff; }
+  .fa-label { color: #21b04b; font-family: var(--mono); font-weight: 800; font-size: 12.5px; letter-spacing: .06em; display: flex; align-items: center; gap: 8px; }
+  .fa-label.red { color: var(--red); }
+  .fa-dot { width: 8px; height: 8px; border-radius: 50%; background: #21b04b; }
+  .fa-item b { font-weight: 700; } .fa-item span { color: #97a1ab; }
+
+  .page { max-width: 1420px; margin: 0 auto; padding: 34px 28px; }
+
+  .player-head { display: flex; align-items: center; gap: 24px; margin-bottom: 28px; }
+  .avatar { width: 108px; height: 108px; border-radius: 50%; background: linear-gradient(180deg,#eef1f3,#dde3e7); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 32px; color: #6b7883; }
+  .player-head h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .meta { display: flex; gap: 22px; font-size: 15px; align-items: baseline; }
+  .meta .k { font-family: var(--mono); font-size: 11px; font-weight: 800; color: #9aa5af; letter-spacing: .05em; margin-right: 5px; }
+  .meta b { font-weight: 800; font-size: 17px; }
+
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 40px; }
+  .player { display: flex; align-items: center; gap: 20px; padding: 22px 24px 16px; }
+  .play-btn { width: 64px; height: 64px; border-radius: 50%; background: var(--red); border: none; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: transform .12s ease, background .12s ease; }
+  .play-btn:hover { transform: scale(1.06); background: #c90e26; }
+  .play-btn svg { width: 24px; height: 24px; fill: #fff; }
+  .play-btn.loading { opacity: .55; cursor: wait; }
+  .p-body { flex: 1; min-width: 0; }
+  .p-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .p-kicker { font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--red); }
+  .p-title { font-size: 16.5px; font-weight: 800; }
+  .p-status { margin-left: auto; font-family: var(--mono); font-size: 12.5px; color: #5b6874; white-space: nowrap; }
+  .p-status .sec { color: var(--ink); font-weight: 700; }
+  .p-rate { margin-left: 14px; font-family: var(--mono); font-size: 11.5px; font-weight: 800; border: 1px solid var(--line); background: #fff; border-radius: 3px; padding: 3px 8px; cursor: pointer; color: #5b6874; }
+  .p-rate:hover { border-color: #b9c2ca; color: var(--ink); }
+  .wave-row { display: flex; align-items: flex-end; gap: 14px; }
+  .wave-sec { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .wave-sec canvas { display: block; height: 42px; width: 100%; cursor: pointer; }
+  .wave-label { font-family: var(--mono); font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: #9aa5af; cursor: pointer; white-space: nowrap; }
+  .wave-sec.active .wave-label { color: var(--red); }
+  .wave-label:hover { color: var(--ink); }
+  .p-error { font-size: 13px; color: var(--red); padding: 0 24px 14px; display: none; }
+  .ad-slot { width: 300px; height: 110px; background: #000; color: #fff; border-radius: 2px; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+  .ad-slot .pb { position: absolute; top: 8px; left: 10px; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: #9aa5af; }
+  .ad-slot .tag { position: absolute; top: 8px; right: 10px; font-family: var(--mono); font-size: 9px; border: 1px solid #444; padding: 1px 5px; color: #9aa5af; }
+  .ad-slot .brand { font-weight: 900; font-size: 20px; font-style: italic; }
+  @media (max-width: 1180px){ .ad-slot { display: none; } }
+
+  .nocontract h2 { color: var(--red); font-size: 22px; font-weight: 800; letter-spacing: .01em; margin-bottom: 26px; }
+  .contract-row { display: flex; gap: 80px; margin-bottom: 30px; flex-wrap: wrap; }
+  .c-k { font-family: var(--mono); font-size: 11.5px; font-weight: 800; letter-spacing: .05em; color: #45525e; border-bottom: 1px dashed #b9c2ca; padding-bottom: 2px; display: inline-block; margin-bottom: 14px; }
+  .c-v { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+  .ufa-badge { display: inline-block; background: #fdeaea; color: var(--red); font-weight: 800; font-size: 15px; padding: 6px 12px; border-radius: 3px; margin-right: 10px; vertical-align: middle; }
+  .expiry-sub { display: inline-block; vertical-align: middle; font-weight: 800; font-size: 14px; line-height: 1.3; }
+  .prose { font-size: 16.5px; line-height: 1.55; max-width: 1030px; color: #2b3a48; margin-bottom: 46px; }
+
+  .lower { display: flex; gap: 56px; align-items: flex-start; flex-wrap: wrap; }
+  .profile { flex: 1; min-width: 300px; }
+  .profile h3 { font-family: var(--mono); font-size: 14px; font-weight: 800; letter-spacing: .05em; margin-bottom: 22px; }
+  .profile h4 { font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: .05em; margin-bottom: 12px; color: #45525e; }
+  .draftline { display: flex; gap: 26px; font-size: 15px; margin-bottom: 24px; }
+  .draftline .k { font-family: var(--mono); font-size: 11px; font-weight: 800; color: #9aa5af; margin-right: 6px; }
+  .draftline b { font-weight: 800; }
+  .prow { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eceef0; font-size: 15px; max-width: 520px; }
+  .prow .k { font-family: var(--mono); font-size: 11.5px; font-weight: 800; letter-spacing: .05em; color: #45525e; }
+  .prow b { font-weight: 800; }
+  .stats { width: 560px; max-width: 100%; }
+  .stat-tabs { display: flex; background: #f1f3f4; border-radius: 8px 8px 0 0; border: 1px solid var(--line); border-bottom: 0; font-family: var(--mono); font-size: 12.5px; font-weight: 800; letter-spacing: .05em; }
+  .stat-tab { flex: 1; text-align: center; padding: 16px 0; color: #5b6874; }
+  .stat-tab.active { background: #fff; color: var(--ink); border-radius: 8px 8px 0 0; }
+  .stat-body { border: 1px solid var(--line); border-radius: 0 0 8px 8px; padding: 22px 24px; }
+  .stat-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .stat-head .k { font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: .05em; color: #45525e; }
+  .stat-head a { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--ink); }
+  .statline { display: flex; gap: 26px; font-size: 15px; flex-wrap: wrap; }
+  .statline .k { font-family: var(--mono); font-size: 11px; font-weight: 800; color: #9aa5af; margin-right: 5px; }
+  .statline b { font-weight: 800; font-size: 17px; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo">PUCK<em>PEDIA</em></div>
+  <a href="#">TEAMS ▾</a><a href="#">PLAYERS ▾</a><a href="#">LINEUPS</a>
+  <a href="#">SCOUTING ▾</a><a href="#">AGENTS</a><a href="#">DRAFT</a>
+  <a href="#">CAPOLOGY</a><a href="#">NEWS ▾</a><a href="#">COOLBET</a>
+  <a href="#" class="red">PUCKGM</a>
+  <div class="spacer"></div>
+  <a href="#">LOG IN</a><a href="#" class="btn-signup">SIGN UP</a>
+</nav>
+
+<div class="searchrow">
+  <div class="searchbox"><span class="mag">⌕</span> JOHN KLINGBERG</div>
+  <div class="ptabs">
+    <a href="#" class="active">OVERVIEW</a><a href="#">CONTRACTS</a><a href="#">STATS</a><a href="#">UPDATES</a>
+  </div>
+</div>
+
+<div class="fa-strip">
+  <div class="fa-label red"><span class="fa-dot"></span>FREE AGENCY TRACKER</div>
+  <div class="fa-item"><b>Reilly Walsh</b> <span>1 yr × $0.9M</span></div>
+  <div class="fa-item"><b>Libor Hajek</b> <span>1 yr × $0.9M</span></div>
+  <div class="fa-item"><b>Roman Schmidt</b> <span>1 yr × $0.9M</span></div>
+</div>
+
+<div class="page">
+  <div class="player-head">
+    <div class="avatar">JK</div>
+    <div>
+      <h1>John Klingberg</h1>
+      <div class="meta">
+        <span><span class="k">#</span><b>3</b></span>
+        <span><span class="k">AGE</span><b>33</b></span>
+        <span><span class="k">POS</span><b>RD</b></span>
+        <span><span class="k">SHOT</span><b>R</b></span>
+        <span><span class="k">H</span><b>6'1"</b></span>
+        <span><span class="k">W</span><b>185</b> lbs</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PLAYER RUNDOWN ─────────────────────────────── -->
+  <div class="card">
+    <div class="player">
+      <button class="play-btn loading" id="playBtn" aria-label="Play player rundown">
+        <svg id="iconPlay" viewBox="0 0 24 24" style="margin-left:3px"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconPause" viewBox="0 0 24 24" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <div class="p-body">
+        <div class="p-head">
+          <span class="p-kicker">PLAYER RUNDOWN</span>
+          <span class="p-title">John Klingberg in 2 minutes</span>
+          <span class="p-status"><span class="sec" id="secName">LOADING…</span> · <span id="tCur">0:00</span> / <span id="tTot">–:––</span></span>
+          <button class="p-rate" id="rateBtn" title="Playback speed">1×</button>
+        </div>
+        <div class="wave-row" id="waveRow"></div>
+      </div>
+      <div class="ad-slot">
+        <div class="pb">POWERED BY</div><div class="tag">AD</div>
+        <div class="brand">YOUR BRAND</div>
+      </div>
+    </div>
+    <div class="p-error" id="pError"></div>
+  </div>
+
+  <!-- ── CONTRACT ───────────────────────────────────── -->
+  <div class="nocontract">
+    <h2>NO CURRENT CONTRACT</h2>
+    <div class="contract-row">
+      <div><span class="c-k">ⓘ PREVIOUS CAP HIT</span><div class="c-v">$4,000,000</div></div>
+      <div><span class="c-k">TERM</span><div class="c-v">1 YEAR</div></div>
+      <div><span class="c-k">EXPIRY STATUS</span><div><span class="ufa-badge">UFA</span><span class="expiry-sub">2026<br>AGE 33</span></div></div>
+    </div>
+    <p class="prose">John Klingberg is an Unrestricted Free Agent. His last contract was 1 year, $4,000,000
+    with a cap hit of $4,000,000 per season. It expired at the end of the 2025-26 season.</p>
+  </div>
+
+  <!-- ── PROFILE + STATS ────────────────────────────── -->
+  <div class="lower">
+    <div class="profile">
+      <h3>▤ PROFILE</h3>
+      <h4>✦ DRAFT TEAM</h4>
+      <div class="draftline">
+        <span><span class="k">ROUND</span><b>5</b></span>
+        <span><span class="k">PICK</span><b>131</b></span>
+        <span><span class="k">YEAR</span><b>2010</b></span>
+      </div>
+      <div class="prow"><span class="k">AGENT</span><b>Craig Oster</b></div>
+      <div class="prow"><span class="k">BIRTHDATE</span><b>Aug 14, 1992</b></div>
+      <div class="prow"><span class="k">BIRTHPLACE</span><b>Gothenburg, Sweden</b></div>
+      <div class="prow"><span class="k">STICK</span><b>CCM JetSpeed FT6 Pro</b></div>
+      <div class="prow"><span class="k">UFA YEAR</span><b>2020</b></div>
+      <div class="prow"><span class="k">EST CAREER EARNINGS</span><b>$48.37M</b></div>
+    </div>
+    <div class="stats">
+      <div class="stat-tabs">
+        <div class="stat-tab active">2025-26 STATS</div>
+        <div class="stat-tab">NHL CAREER STATS</div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-head"><span class="k">REGULAR SEASON</span><a href="#">FULL CAREER STATS ›</a></div>
+        <div class="statline">
+          <span><span class="k">GP</span><b>56</b></span>
+          <span><span class="k">G</span><b>10</b></span>
+          <span><span class="k">A</span><b>17</b></span>
+          <span><span class="k">P</span><b>27</b></span>
+          <span><span class="k">PPG</span><b>0.48</b></span>
+          <span><span class="k">PIM</span><b>24</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SECTIONS = [
+    { label: 'CONTRACT',     file: 'audio/01-contract' },
+    { label: 'PROFILE',      file: 'audio/02-profile' },
+    { label: 'SEASON STATS', file: 'audio/03-season-stats' },
+    { label: 'OUTLOOK',      file: 'audio/04-outlook' },
+  ];
+  const RATES = [1, 1.25, 1.5, 2];
+  const BAR_W = 4, GAP = 3, WAVE_H = 42;
+
+  const playBtn = document.getElementById('playBtn');
+  const iconPlay = document.getElementById('iconPlay');
+  const iconPause = document.getElementById('iconPause');
+  const waveRow = document.getElementById('waveRow');
+  const secName = document.getElementById('secName');
+  const tCur = document.getElementById('tCur');
+  const tTot = document.getElementById('tTot');
+  const rateBtn = document.getElementById('rateBtn');
+  const pError = document.getElementById('pError');
+
+  let ctx = null, buffer = null, source = null;
+  let sections = [], total = 0, playing = false;
+  let startedAt = 0, offset = 0, rateIdx = 0, ready = false;
+
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const rate = () => RATES[rateIdx];
+  const pos = () => playing ? Math.min(total, offset + (ctx.currentTime - startedAt) * rate()) : offset;
+
+  async function load() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    window.__ppAudio = ctx; // debug handle
+    const decoded = [];
+    for (const s of SECTIONS) {
+      let res = await fetch(s.file + '.wav');
+      if (!res.ok) res = await fetch(s.file + '.mp3');
+      if (!res.ok) throw new Error(`${s.file}: HTTP ${res.status}`);
+      decoded.push(await ctx.decodeAudioData(await res.arrayBuffer()));
+    }
+    const sr = decoded[0].sampleRate;
+    const chs = decoded[0].numberOfChannels;
+    const totalLen = decoded.reduce((n, b) => n + b.length, 0);
+    buffer = ctx.createBuffer(chs, totalLen, sr);
+    let cursor = 0, t = 0;
+    decoded.forEach((b, i) => {
+      for (let c = 0; c < chs; c++) buffer.getChannelData(c).set(b.getChannelData(Math.min(c, b.numberOfChannels - 1)), cursor);
+      sections.push({ label: SECTIONS[i].label, start: t, dur: b.duration, peaks: peaksOf(b) });
+      cursor += b.length; t += b.duration;
+    });
+    total = buffer.duration;
+    tTot.textContent = fmt(total);
+    buildWave();
+    ready = true;
+    playBtn.classList.remove('loading');
+    render();
+  }
+
+  function peaksOf(buf) {
+    const nBars = Math.max(14, Math.round(buf.duration / 1.55));
+    const data = buf.getChannelData(0);
+    const per = Math.floor(data.length / nBars);
+    const peaks = [];
+    for (let i = 0; i < nBars; i++) {
+      let sum = 0;
+      for (let j = i * per; j < (i + 1) * per; j += 40) sum += data[j] * data[j];
+      peaks.push(Math.sqrt(sum / (per / 40)));
+    }
+    const max = Math.max(...peaks, 1e-6);
+    return peaks.map(p => Math.max(0.14, Math.pow(p / max, 0.72)));
+  }
+
+  function buildWave() {
+    const dpr = window.devicePixelRatio || 1;
+    sections.forEach(s => {
+      const el = document.createElement('div');
+      el.className = 'wave-sec';
+      const cv = document.createElement('canvas');
+      const wCss = s.peaks.length * (BAR_W + GAP) - GAP;
+      cv.width = wCss * dpr; cv.height = WAVE_H * dpr;
+      cv.style.width = wCss + 'px';
+      const lb = document.createElement('div');
+      lb.className = 'wave-label';
+      lb.textContent = s.label;
+      el.appendChild(cv); el.appendChild(lb);
+      waveRow.appendChild(el);
+      s.canvas = cv; s.el = el;
+      cv.addEventListener('click', e => {
+        const r = cv.getBoundingClientRect();
+        seek(s.start + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * s.dur);
+      });
+      lb.addEventListener('click', () => seek(s.start));
+    });
+  }
+
+  function drawWave(p) {
+    const dpr = window.devicePixelRatio || 1;
+    sections.forEach(s => {
+      const g = s.canvas.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, s.canvas.width, s.canvas.height);
+      const played = (p - s.start) / s.dur;
+      s.peaks.forEach((pk, i) => {
+        const frac = (i + 0.5) / s.peaks.length;
+        g.fillStyle = frac <= played ? '#e8112d' : '#d5dbe0';
+        const h = Math.round(pk * WAVE_H);
+        g.fillRect(i * (BAR_W + GAP), WAVE_H - h, BAR_W, h);
+      });
+      s.el.classList.toggle('active', p >= s.start && p < s.start + s.dur);
+    });
+  }
+
+  function render() {
+    const p = pos();
+    drawWave(p);
+    tCur.textContent = fmt(p);
+    const cur = sections.find(s => p >= s.start && p < s.start + s.dur) || sections[sections.length - 1];
+    secName.textContent = cur ? cur.label : '—';
+    if (playing && p >= total) stop(true);
+  }
+
+  function update() {
+    render();
+    if (playing) requestAnimationFrame(update);
+  }
+
+  // rAF stalls in hidden/occluded tabs — keep the clock honest with an interval
+  setInterval(() => { if (playing) render(); }, 250);
+
+  async function play() {
+    if (!ready) return;
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+    if (offset >= total) offset = 0;
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate();
+    source.connect(ctx.destination);
+    source.start(0, offset);
+    startedAt = ctx.currentTime;
+    playing = true;
+    iconPlay.style.display = 'none'; iconPause.style.display = '';
+    update();
+  }
+
+  function stop(ended = false) {
+    if (source) { try { source.stop(); } catch (e) {} source.disconnect(); source = null; }
+    offset = ended ? 0 : pos();
+    playing = false;
+    iconPlay.style.display = ''; iconPause.style.display = 'none';
+    if (ended) { drawWave(0); tCur.textContent = fmt(0); secName.textContent = sections[0].label; }
+  }
+
+  function seek(t) {
+    if (!ready) return;
+    const wasPlaying = playing;
+    if (playing) stop();
+    offset = Math.min(total - 0.05, Math.max(0, t));
+    if (wasPlaying) play(); else render();
+  }
+
+  playBtn.addEventListener('click', () => { if (!ready) return; playing ? stop() : play(); });
+  rateBtn.addEventListener('click', () => {
+    rateIdx = (rateIdx + 1) % RATES.length;
+    rateBtn.textContent = rate() + '×';
+    if (playing) { stop(); play(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && ready && e.target === document.body) { e.preventDefault(); playing ? stop() : play(); }
+  });
+
+  load().catch(err => {
+    playBtn.classList.remove('loading');
+    secName.textContent = 'ERROR';
+    pError.style.display = 'block';
+    pError.textContent = 'Could not load audio (' + err.message + '). Serve this folder over HTTP, e.g.:  python3 -m http.server';
+  });
+})();
+</script>
+</body>
+</html>
